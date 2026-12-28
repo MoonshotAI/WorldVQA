@@ -291,11 +291,19 @@ class WorldVQA:
                 temperature=0.0
             )
             
-            # Parse judgment
-            if "Correct" in judge_result_str:
+            # The explanation may quote other labels. Use the last explicit
+            # label, falling back to a standalone verdict.
+            verdict = judge_result_str.strip()
+            for reply_line in reversed(judge_result_str.splitlines()):
+                field, separator, value = reply_line.replace("**", "").partition(":")
+                if separator and field.strip().lower() == "label":
+                    verdict = value.strip()
+                    break
+            verdict = verdict.strip('"\'*.').lower()
+            if verdict == "correct":
                 judge_result = 1
                 answer_category = "correct"
-            elif "Unattempted" in judge_result_str:
+            elif verdict == "unattempted":
                 judge_result = 0
                 answer_category = "unattempted"
             else:
