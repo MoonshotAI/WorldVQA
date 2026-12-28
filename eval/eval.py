@@ -324,7 +324,7 @@ class WorldVQA:
         valid_results = [r for r in results if r["judge_result"] is not None]
         failed_count = len(results) - len(valid_results)
         
-        if failed_count / len(results) > 0.05:
+        if results and failed_count / len(results) > 0.05:
             print(f"Warning: {failed_count}/{len(results)} results are missing ({failed_count/len(results)*100:.1f}%)")
         
         if not valid_results:
@@ -431,7 +431,8 @@ class WorldVQA:
                 # Print progress
                 if (idx + 1) % 50 == 0:
                     print(f"\nProgress: {idx + 1}/{len(self.data)} completed")
-                    current_acc = sum([r["judge_result"] or 0 for r in results]) / len(results)
+                    judged = [r["judge_result"] for r in results if r["judge_result"] is not None]
+                    current_acc = sum(judged) / len(judged) if judged else 0.0
                     print(f"Current Accuracy: {current_acc*100:.2f}%")
                 
             except Exception as e:
