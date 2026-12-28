@@ -153,6 +153,7 @@ class OpenAIWrapper:
                     "text": msg["value"]
                 })
             elif msg["type"] == "image":
+                image_value = msg["value"]
                 if not image_value.startswith("data:image"):
                     image_value = f"data:image/jpeg;base64,{image_value}"
                 content_list.append({
